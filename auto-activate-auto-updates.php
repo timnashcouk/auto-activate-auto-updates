@@ -2,7 +2,7 @@
 /*
 Plugin Name: Auto Activate Auto Updates
 Description: Switch to opt-out rather then opt-in for updates
-Version: 1.2.0
+Version: 1.3.0
 Author: Tim Nash
 Author URI: https://timnash.co.uk
 */
@@ -10,6 +10,45 @@ Author URI: https://timnash.co.uk
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+/**
+ * Check whether theme auto-updates should be activated.
+ *
+ * @since 1.3.0
+ *
+ * @return bool
+ */
+function auto_activate_auto_updates_themes_enabled() {
+	$enabled = defined( 'AUTO_ACTIVATE_AUTO_UPDATES_THEMES' ) && AUTO_ACTIVATE_AUTO_UPDATES_THEMES;
+
+	return (bool) apply_filters( 'auto_activate_auto_updates_themes', $enabled );
+}
+
+/**
+ * Activate auto-updates for themes when explicitly opted in.
+ *
+ * @since 1.3.0
+ *
+ * @return bool
+ */
+function auto_activate_auto_updates_themes() {
+	if ( ! auto_activate_auto_updates_themes_enabled() ) {
+		return false;
+	}
+
+	if ( get_site_option( 'auto_activate_auto_updates_themes_initialized', false ) ) {
+		return false;
+	}
+
+	$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+	if ( empty( $auto_updates ) ) {
+		$auto_updates = array_keys( wp_get_themes() );
+		update_site_option( 'auto_update_themes', $auto_updates );
+	}
+
+	return update_site_option( 'auto_activate_auto_updates_themes_initialized', true );
+}
+add_action( 'admin_init', 'auto_activate_auto_updates_themes' );
 
 /**
  *  Triggers on any activation of a plugin
